@@ -18,7 +18,7 @@ HEX is a fictional platform created for this design study. It is not a real gall
 |---|---|
 | **Brand** | HEX |
 | **Persona** | digital |
-| **Live Site (planned)** | `design.art-gallery-digital.riumu.net` |
+| **Live Site** | [design.art-gallery-digital.riumu.net](https://design.art-gallery-digital.riumu.net/) |
 
 ## Design Concept
 
@@ -64,7 +64,7 @@ This repository is one of four design studies under the **art-gallery persona se
 | **digital** | HEX | Terminal, Web3 native |
 | institutional | MASS | Scholarly, multilingual |
 
-Navigator: [art-gallery](../README.md)
+Navigator: [design showroom](https://design-showroom.riumu.net/)
 
 ---
 
@@ -84,7 +84,7 @@ HEX は本デザイン研究のために作成した架空プラットフォー�
 |---|---|
 | **ブランド** | HEX |
 | **ペルソナ** | digital |
-| **公開URL（予定）** | `design.art-gallery-digital.riumu.net` |
+| **公開URL** | [design.art-gallery-digital.riumu.net](https://design.art-gallery-digital.riumu.net/) |
 
 ## デザインコンセプト
 
@@ -107,4 +107,4 @@ HEX は本デザイン研究のために作成した架空プラットフォー�
 ## シリーズ
 
 このリポジトリはアートギャラリー・ペルソナシリーズ4作のうちの1つ。
-ナビゲーターページ: [art-gallery](../README.md)
+ナビゲーターページ: [デザインショールーム](https://design-showroom.riumu.net/)
