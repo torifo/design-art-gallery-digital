@@ -5,9 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HEX — Generative Art On-Chain</title>
   <meta name="description" content="HEX is a fictional generative art gallery built for design research. Terminal aesthetic, on-chain license transparency, code as the work.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://design.art-gallery-digital.riumu.net/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v32H0z'/%3E%3Cpath fill='%23e6e6e6' d='M4 6h4v8h6V6h4v20h-4v-8H8v8H4z'/%3E%3Cpath fill='%2300ff88' d='M20 22h9v4h-9z'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HEX — Generative Art On-Chain">
+  <meta property="og:description" content="HEX is a fictional generative art gallery built for design research. Terminal aesthetic, on-chain license transparency, code as the work.">
+  <meta property="og:url" content="https://design.art-gallery-digital.riumu.net/">
+  <meta property="og:image" content="https://design.art-gallery-digital.riumu.net/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The HEX front page: the drop TERRA/0xA4F3 beside its generative preview, on a black terminal screen">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=Inter:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@700&family=Inter:wght@400&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@700&family=Inter:wght@400&display=swap"></noscript>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :where(html,body){
@@ -16,195 +29,321 @@
       overflow-wrap:break-word;
       hanging-punctuation:allow-end;
     }
-    :where(h1,h2,h3,h4,p,li,dt,dd,figcaption,blockquote,a,span,small,strong,em,button){
-      line-break:strict;
-      word-break:auto-phrase;
-      overflow-wrap:break-word;
-    }
-    :where(h1,h2,h3,h4,[class*=title],[class*=brand],[class*=label],[class*=tag],[class*=kanban],[class*=seal]){text-wrap:balance}
-    :where(p,li,dd,figcaption,blockquote){text-wrap:pretty}
+    :where(h1,h2,h3,[class*=title],[class*=label],[class*=tag]){text-wrap:balance}
+    :where(p,li){text-wrap:pretty}
     :root {
+      color-scheme: dark;
       --bg: #000000;
       --bg-sub: #0A0A0A;
       --bg-card: #111111;
       --fg: #E6E6E6;
-      --fg-muted: #6E6E6E;
-      --fg-dim: #3A3A3A;
+      --fg-muted: #8F8F8F;       /* small type: 5.6:1 or more on every ground */
+      --fg-ghost: #5E5E5E;       /* the slash in the title only: 3.2:1, large type */
       --border: #1F1F1F;
+      --border-strong: #3A3A3A;  /* rules, separators and button edges, never type */
       --accent: #00FF88;
       --accent-2: #FF3C68;
       --accent-3: #1FA8FF;
-      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, monospace;
-      --font-display: 'Space Grotesk', 'Inter', sans-serif;
-      --font-sans: 'Inter', sans-serif;
-      --space-xl: clamp(4rem, 8vw, 7rem);
-      --space-md: 1.2rem;
-      --space-sm: 0.5rem;
-      --ease: cubic-bezier(0.7, 0, 0.3, 1);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+      --font-display: 'Space Grotesk', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --font-sans: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      --hud: 28px;
+      --bar: calc(var(--hud) + 56px);
+      --gutter: max(clamp(1rem, 4vw, 2.5rem), (100vw - 1360px) / 2);
+      --section: 4rem;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
     }
-    html { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
-    body {
+    @media (min-width: 900px) { :root { --section: 6.5rem; } }
+    html {
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--bar) + 8px);
       background: var(--bg);
+      /* The crosshair is the real cursor, so it never lags behind the hand */
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29'%3E%3Cpath d='M14.5 0v29M0 14.5h29' stroke='%2300ff88'/%3E%3C/svg%3E") 14 14, crosshair;
+    }
+    body {
       color: var(--fg);
       font-family: var(--font-mono);
       font-size: 14px;
       line-height: 1.6;
-      overflow-x: hidden;
       font-variant-numeric: tabular-nums;
-      cursor: none;
     }
-    a { color: inherit; text-decoration: none; }
-    button { background: none; border: none; color: inherit; font: inherit; cursor: none; }
+    a { color: inherit; text-decoration: none; cursor: pointer; }
+    button { border: 0; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
+    a, button { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    .skip { position: fixed; top: 6px; left: var(--gutter); z-index: 300; display: inline-flex; align-items: center; min-height: 46px; padding: 0 1rem; background: var(--accent); color: var(--bg); font-weight: 500; translate: 0 -80px; transition: translate .2s var(--ease); }
+    .skip:focus { translate: 0 0; }
 
     /* Background canvas */
-    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .85; }
+    #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; opacity: .85; }
 
-    /* Crosshair cursor */
-    .cursor { position: fixed; top: 0; left: 0; width: 28px; height: 28px; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); mix-blend-mode: difference; }
-    .cursor::before, .cursor::after { content: ""; position: absolute; background: var(--accent); }
-    .cursor::before { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
-    .cursor::after  { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
-    @media (hover: none) { body { cursor: auto; } button, a { cursor: pointer; } .cursor { display: none; } }
-
-    /* Loader */
-    #loader { position: fixed; inset: 0; z-index: 99999; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 clamp(1.2rem, 4vw, 3rem); font-size: 13px; color: var(--accent); transition: opacity .5s ease, visibility 0s linear .5s; }
-    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    #loader .l-line { opacity: 0; transform: translateY(4px); animation: boot .4s var(--ease) forwards; letter-spacing: .02em; }
-    #loader .l-line:nth-child(1) { animation-delay: .15s; }
-    #loader .l-line:nth-child(2) { animation-delay: .45s; }
-    #loader .l-line:nth-child(3) { animation-delay: .75s; }
-    #loader .l-line:nth-child(4) { animation-delay: 1.05s; }
-    #loader .l-line:nth-child(5) { animation-delay: 1.35s; }
-    #loader .l-line .ok { color: var(--accent); }
-    #loader .l-line .dim { color: var(--fg-muted); }
-    @keyframes boot { to { opacity: 1; transform: translateY(0); } }
+    /* Loader: ends by itself at 1.2s, script or no script */
+    #loader { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 var(--gutter); font-size: 13px; color: var(--accent); letter-spacing: .02em; animation: loader-out .25s .95s linear forwards; }
+    #loader .l-line { opacity: 0; translate: 0 4px; animation: boot .2s var(--ease) forwards; }
+    #loader .l-line:nth-child(2) { animation-delay: .15s; }
+    #loader .l-line:nth-child(3) { animation-delay: .3s; }
+    #loader .l-line:nth-child(4) { animation-delay: .45s; }
+    #loader .l-line:nth-child(5) { animation-delay: .6s; }
+    #loader .dim { color: var(--fg-muted); }
+    @keyframes boot { to { opacity: 1; translate: 0 0; } }
+    @keyframes loader-out { to { opacity: 0; visibility: hidden; } }
 
     /* HUD */
-    .hud { position: fixed; left: 0; right: 0; z-index: 100; padding: 0 clamp(1rem, 4vw, 2.5rem); font-size: 11px; color: var(--fg-muted); pointer-events: none; display: flex; justify-content: space-between; align-items: center; height: 28px; letter-spacing: .04em; }
-    .hud-top { top: 0; border-bottom: 1px solid var(--border); background: rgba(0,0,0,.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-    .hud-bottom { bottom: 0; border-top: 1px solid var(--border); background: rgba(0,0,0,.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-    .hud .block { color: var(--accent); }
-    .hud .ts { color: var(--fg); }
+    .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+    .bar, .hud-bottom { background: rgb(0 0 0 / .86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .hud { display: flex; justify-content: space-between; align-items: center; gap: 1rem; height: var(--hud); padding: 0 var(--gutter); font-size: 12px; letter-spacing: .02em; white-space: nowrap; color: var(--fg-muted); }
+    .hud-top { border-bottom: 1px solid var(--border); }
+    .hud-bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; border-top: 1px solid var(--border); }
+    .hud .block, .hud .cur { color: var(--accent); }
+    .hud .ts, .hud .val { color: var(--fg); }
     .hud .dot { display: inline-block; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; margin-right: 6px; vertical-align: middle; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-    .hud-bottom .sep { color: var(--fg-dim); margin: 0 .6rem; }
+    .hud .sep { color: var(--border-strong); margin: 0 .6rem; }
+
+    /* Buttons: two sizes of type, one height, one weight, no radius */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 46px; padding: 0 .85rem; border: 1px solid var(--border-strong); background: var(--bg); font: 500 14px/1.2 var(--font-mono); letter-spacing: .04em; white-space: nowrap; touch-action: manipulation; transition: background-color .2s, border-color .2s, color .2s, scale .2s var(--ease); }
+    .btn:active { scale: .97; transition-duration: .06s; }
+    .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-size: 16px; }
+    .btn.connect { border-color: var(--accent); color: var(--accent); }
+    .br::before { content: "["; content: "[" / ""; }
+    .br::after { content: "]"; content: "]" / ""; }
+    .br::before, .br::after, .arr { transition: translate .25s var(--ease); }
+    .arr { display: inline-block; }
+    @media (hover: hover) {
+      .btn:hover { border-color: var(--accent); color: var(--accent); }
+      .btn.primary:hover { background: var(--bg); }
+      .btn.connect:hover { background: var(--accent); color: var(--bg); }
+      .br:hover::before { translate: -3px 0; }
+      .br:hover::after { translate: 3px 0; }
+      :hover > .arr.down { translate: 0 3px; }
+      .artist-row:hover .arr.up { translate: 0 -3px; }
+    }
 
     /* Nav */
-    nav { position: fixed; top: 28px; left: 0; right: 0; z-index: 50; padding: 1rem clamp(1rem, 4vw, 2.5rem); display: flex; justify-content: space-between; align-items: center; font-size: 12px; letter-spacing: .08em; background: rgba(0,0,0,.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
-    nav .logo { font-weight: 700; font-size: 14px; letter-spacing: .14em; color: var(--fg); }
-    nav .logo::after { content: "_"; color: var(--accent); animation: blink 1s step-end infinite; }
+    .bar-row { display: flex; align-items: center; gap: .5rem; height: 56px; padding: 0 var(--gutter); border-bottom: 1px solid var(--border); }
+    .logo { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-right: auto; font-weight: 700; font-size: 16px; letter-spacing: .14em; transition: color .2s; }
+    .logo:is(:hover, :active) { color: var(--accent); }
+    .logo::after { content: "_"; content: "_" / ""; color: var(--accent); animation: blink 1s step-end infinite; }
     @keyframes blink { 50% { opacity: 0; } }
-    .nav-links { display: flex; gap: clamp(1rem, 3vw, 2.2rem); color: var(--fg-muted); }
-    .nav-links a { transition: color .2s; }
-    .nav-links a:hover { color: var(--accent); }
-    .nav-links .connect { border: 1px solid var(--accent); color: var(--accent); padding: .35rem .9rem; letter-spacing: .12em; transition: background .2s, color .2s; }
-    .nav-links .connect:hover { background: var(--accent); color: var(--bg); }
+    .menu-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .menu-btn path { transform-origin: 8px 8px; transition: transform .25s var(--ease); }
+    .site-nav:has(:popover-open) .menu-btn { border-color: var(--accent); color: var(--accent); }
+    .site-nav:has(:popover-open) .menu-btn path:first-child { transform: rotate(45deg) translateY(3px); }
+    .site-nav:has(:popover-open) .menu-btn path:last-child { transform: rotate(-45deg) translateY(-3px); }
+    #site-menu { border: 0; background: none; color: inherit; list-style: none; }
+    #site-menu a { display: flex; align-items: center; transition: color .2s; }
+
+    /* Narrow screens: the list is printed under the bar, line by line */
+    @media (max-width: 699.98px) {
+      #site-menu {
+        position: fixed; inset: var(--bar) 0 auto; width: auto; margin: 0; padding: .9rem var(--gutter) .6rem;
+        background: var(--bg); border-bottom: 1px solid var(--accent); opacity: 0;
+        transition-property: opacity, display, overlay; transition-duration: .2s; transition-behavior: allow-discrete;
+      }
+      #site-menu:popover-open { opacity: 1; }
+      #site-menu::backdrop { top: 84px; background: rgb(0 0 0 / .7); }
+      #site-menu::before { content: "[hex@node0] $ ls"; content: "[hex@node0] $ ls" / ""; display: block; padding-bottom: .4rem; font-size: 13px; color: var(--fg-muted); }
+      #site-menu li { transition: opacity .28s var(--ease), translate .28s var(--ease); }
+      #site-menu li:nth-child(1) { transition-delay: .05s; }
+      #site-menu li:nth-child(2) { transition-delay: .1s; }
+      #site-menu li:nth-child(3) { transition-delay: .15s; }
+      @starting-style {
+        #site-menu:popover-open { opacity: 0; }
+        #site-menu:popover-open li { opacity: 0; translate: 0 -8px; }
+      }
+      #site-menu li + li { border-top: 1px solid var(--border); }
+      #site-menu a { gap: .7em; min-height: 52px; font-size: 18px; }
+      #site-menu a::before { content: ">"; content: ">" / ""; color: var(--accent); transition: translate .2s var(--ease); }
+      #site-menu a:is(:hover, :focus-visible, :active) { color: var(--accent); }
+      #site-menu a:is(:hover, :focus-visible, :active)::before { translate: 4px 0; }
+    }
+    /* Wide screens: the same list, in a row */
+    @media (min-width: 700px) {
+      .menu-btn { display: none; }
+      #site-menu { position: static; display: flex; gap: clamp(.25rem, 1.5vw, 1rem); width: auto; overflow: visible; margin-right: .75rem; }
+      #site-menu a { position: relative; min-height: 44px; padding: 0 .6rem; letter-spacing: .04em; color: var(--fg-muted); }
+      #site-menu a::after { content: ""; position: absolute; left: .6rem; right: .6rem; bottom: 9px; height: 1px; background: var(--accent); scale: 0 1; transform-origin: left; transition: scale .25s var(--ease); }
+      #site-menu a:is(:hover, :focus-visible) { color: var(--accent); }
+      #site-menu a:is(:hover, :focus-visible)::after { scale: 1 1; }
+      #site-menu a:active { opacity: .7; }
+    }
 
     /* Layout */
-    main { position: relative; z-index: 10; padding-top: 80px; }
-    section { position: relative; padding: var(--space-xl) clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid var(--border); }
-    .kicker { font-size: 11px; color: var(--accent); letter-spacing: .14em; margin-bottom: 1rem; text-transform: lowercase; }
-    .kicker::before { content: "> "; }
+    main { position: relative; z-index: 10; padding-top: var(--bar); outline: 0; }
+    section { position: relative; padding: var(--section) var(--gutter); border-bottom: 1px solid var(--border); }
+    .kicker { font-size: 13px; color: var(--accent); letter-spacing: .1em; text-transform: lowercase; }
+    .kicker::before { content: "> "; content: "> " / ""; }
+    .sub { color: var(--fg-muted); }
+    .nb { white-space: nowrap; }
 
     /* Hero */
-    .hero { min-height: 100svh; display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; padding-top: 4rem; padding-bottom: 4rem; }
-    .drop-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(3.5rem, 10vw, 9rem); line-height: .88; letter-spacing: -.04em; margin: 1.2rem 0 1.5rem; color: var(--fg); }
-    .drop-title .slash { color: var(--fg-dim); }
-    .drop-title .hex { color: var(--accent-3); font-family: var(--font-mono); font-size: .42em; vertical-align: .6em; letter-spacing: .02em; font-weight: 500; }
-    .drop-meta-line { display: grid; grid-template-columns: 130px 1fr; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--border); font-size: 13px; }
+    .hero { display: grid; gap: 2rem; align-items: center; padding-top: 1.4rem; padding-bottom: 2.5rem; }
+    .drop-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(3.4rem, 9.8vw, 9rem); line-height: .88; letter-spacing: -.04em; margin: .9rem 0 calc(.1em + .75rem); white-space: nowrap; }
+    .drop-title .slash { color: var(--fg-ghost); }
+    .drop-title .hex { color: var(--accent-3); font-family: var(--font-mono); font-size: .42em; vertical-align: .6em; letter-spacing: .02em; font-weight: 500; margin-left: .16em; }
+    .drop-meta-line { display: grid; grid-template-columns: 4.5rem 1fr; gap: .75rem; align-items: baseline; padding: .48rem 0; border-top: 1px solid var(--border); }
     .drop-meta-line:last-of-type { border-bottom: 1px solid var(--border); }
-    .drop-meta-line .k { color: var(--fg-muted); letter-spacing: .08em; }
-    .drop-meta-line .v { color: var(--fg); }
+    .drop-meta-line .k { color: var(--fg-muted); }
     .drop-meta-line .v.accent { color: var(--accent); }
     .drop-meta-line .v.blue { color: var(--accent-3); }
+    .drop-meta-line .sub { font-size: 13px; }
     .countdown { font-weight: 500; font-size: 15px; letter-spacing: .04em; }
-    .progress-bar { width: 100%; height: 2px; background: var(--border); margin: 1.5rem 0; position: relative; overflow: hidden; }
+    .progress-bar { width: 100%; height: 2px; background: var(--border-strong); margin: 1.1rem 0; position: relative; }
     .progress-bar::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 55.4%; background: var(--accent); }
-    .hero-actions { display: flex; gap: .8rem; margin-top: 1.8rem; flex-wrap: wrap; }
-    .btn { display: inline-flex; align-items: center; min-height: 40px; padding: .6rem 1.2rem; border: 1px solid var(--border); font-size: 12px; letter-spacing: .12em; color: var(--fg); transition: all .2s; }
-    .btn:hover { border-color: var(--accent); color: var(--accent); }
-    .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
-    .btn.primary:hover { background: transparent; color: var(--accent); }
+    @media (min-width: 560px) { .drop-meta-line { grid-template-columns: 8rem 1fr; gap: 1rem; } }
+    /* The column decides: a stack, then mint over the other two, then one row */
+    .hero-left { container-type: inline-size; }
+    .hero-actions { display: grid; gap: .5rem; }
+    @container (min-width: 400px) {
+      .hero-actions { grid-template-columns: auto auto; justify-content: start; }
+      .hero-actions .primary { grid-column: 1 / -1; }
+    }
+    @container (min-width: 600px) { .hero-actions { display: flex; } }
 
     /* Hero preview */
-    .preview-wrap { position: relative; width: 100%; max-width: 460px; margin-left: auto; border: 1px solid var(--border); background: var(--bg-sub); }
-    .preview-wrap::before { content: ""; position: absolute; inset: -1px; border: 1px solid var(--accent); opacity: 0; transition: opacity .25s; pointer-events: none; }
-    .preview-wrap:hover::before { opacity: .55; }
-    .preview-canvas { display: block; width: 100%; aspect-ratio: 1; background: #0A0A0A; }
-    .preview-meta { display: flex; justify-content: space-between; padding: .7rem .9rem; border-top: 1px solid var(--border); font-size: 11px; color: var(--fg-muted); letter-spacing: .06em; }
+    .preview-wrap { width: 100%; border: 1px solid var(--border); background: var(--bg-sub); transition: border-color .25s; }
+    .preview { position: relative; display: block; width: 100%; cursor: inherit; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .preview-canvas { display: block; width: 100%; aspect-ratio: 1; }
+    .preview::after {
+      --l: linear-gradient(var(--accent) 0 0);
+      content: ""; position: absolute; inset: 8px; pointer-events: none;
+      background: var(--l) 0 0 / 9px 1px, var(--l) 0 0 / 1px 9px, var(--l) 100% 0 / 9px 1px, var(--l) 100% 0 / 1px 9px, var(--l) 0 100% / 9px 1px, var(--l) 0 100% / 1px 9px, var(--l) 100% 100% / 9px 1px, var(--l) 100% 100% / 1px 9px;
+      background-repeat: no-repeat;
+      transition: scale .25s var(--ease);
+    }
+    .preview:active::after { scale: .95; transition-duration: .06s; }
+    /* 15 × 15 dots on the crossings of the drawing's own grid */
+    .lattice { position: absolute; inset: 0; padding: 3.125%; display: grid; grid-template: repeat(15, 1fr) / repeat(15, 1fr); place-items: center; pointer-events: none; }
+    .lattice i { width: 2px; height: 2px; background: var(--accent); opacity: .25; transition: transform .45s var(--spring), opacity .3s; }
+    .preview-meta { display: flex; justify-content: space-between; gap: .5rem; padding: .7rem .8rem; border-top: 1px solid var(--border); font-size: 12px; white-space: nowrap; color: var(--fg-muted); }
     .preview-meta .seed { color: var(--accent-3); }
-    .preview-corner { position: absolute; font-size: 10px; letter-spacing: .1em; color: var(--accent); pointer-events: none; }
-    .pc-tl { top: 6px; left: 8px; }
-    .pc-tr { top: 6px; right: 8px; }
-    .pc-br { bottom: 38px; right: 8px; }
+    @media (hover: hover) {
+      .preview-wrap:hover { border-color: rgb(0 255 136 / .55); }
+      .preview:hover::after { scale: .975; }
+    }
 
     /* Stats Strip */
-    .stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--border); }
-    .stat { padding: 1.4rem clamp(.8rem, 2vw, 1.6rem); border-right: 1px solid var(--border); }
-    .stat:last-child { border-right: 0; }
-    .stat .num { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 500; letter-spacing: -.02em; color: var(--fg); line-height: 1; margin-bottom: .4rem; }
+    .stats-strip { display: grid; grid-template-columns: 1fr 1fr; padding-top: 0; padding-bottom: 0; }
+    .stat { padding: 1.35rem 0; }
+    .stat:nth-child(odd) { border-right: 1px solid var(--border); }
+    .stat:nth-child(even) { padding-left: 1rem; }
+    .stat:nth-child(-n + 2) { border-bottom: 1px solid var(--border); }
+    .stat .num { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 500; letter-spacing: -.02em; line-height: 1; margin-bottom: .5rem; }
     .stat .num .unit { font-size: .55em; color: var(--fg-muted); margin-left: .2em; }
-    .stat .label { color: var(--fg-muted); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .stat .label { color: var(--fg-muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+
+    @media (min-width: 900px) {
+      /* Bar, hero, stats and status line fill the first screen; the last two share one rule */
+      .hero { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: clamp(2rem, 5vw, 4rem); min-height: calc(100svh - var(--bar) - var(--hud) - 111px); padding-top: 2rem; padding-bottom: 2rem; }
+      .preview-wrap { max-width: 460px; margin-left: auto; }
+      .progress-bar { margin: 1.4rem 0; }
+      .stats-strip { grid-template-columns: repeat(4, 1fr); min-height: 112px; }
+      .stat:nth-child(n) { border-bottom: 0; }
+      .stat:nth-child(-n + 3) { border-right: 1px solid var(--border); }
+      .stat:nth-child(n + 2) { padding-left: 1.6rem; }
+    }
 
     /* Section header */
-    .sec-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem; margin-bottom: 2.5rem; }
-    .sec-head h2 { font-weight: 500; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.01em; color: var(--fg); }
-    .sec-head h2::before { content: "// "; color: var(--accent); }
-    .sec-head .meta { color: var(--fg-muted); font-size: 11px; letter-spacing: .1em; }
+    .sec-head { display: grid; gap: .4rem; margin-bottom: 1.6rem; }
+    .sec-head h2 { font-weight: 500; font-size: clamp(1.15rem, 5.8vw, 1.3rem); letter-spacing: -.01em; line-height: 1.4; }
+    .sec-head h2::before { content: "// "; content: "// " / ""; color: var(--accent); }
+    .sec-head .meta { color: var(--fg-muted); font-size: 13px; }
+    @media (min-width: 700px) {
+      .sec-head { grid-template-columns: 1fr auto; align-items: baseline; gap: 2rem; margin-bottom: 2.5rem; }
+      .sec-head h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+    }
 
-    /* Drops Grid */
-    .drops-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
-    .drop-card { background: var(--bg-card); padding: 1rem; display: flex; flex-direction: column; gap: .8rem; transition: background .2s; position: relative; }
-    .drop-card:hover { background: #161616; }
+    /* Drops Grid: six works, so one, two or three columns and no empty cell */
+    .drops-grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .drop-card { background: var(--bg-card); padding: 1rem; display: flex; flex-direction: column; gap: .7rem; transition: background-color .2s; }
     .drop-card .thumb { width: 100%; aspect-ratio: 1; background: var(--bg-sub); border: 1px solid var(--border); display: block; }
-    .drop-card .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; }
-    .drop-card .hex { color: var(--accent-3); letter-spacing: .04em; }
-    .drop-card .ed { color: var(--fg-muted); }
-    .drop-card .title { font-size: 13px; color: var(--fg); letter-spacing: .02em; margin-top: .2rem; }
-    .drop-card .artist { color: var(--fg-muted); font-size: 11px; }
-    .drop-card .price-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: auto; padding-top: .6rem; border-top: 1px solid var(--border); font-size: 12px; }
+    .drop-card .row, .drop-card .price-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+    .drop-card .hex { color: var(--accent-3); }
+    .drop-card .ed, .drop-card .artist { color: var(--fg-muted); font-size: 13px; }
+    .drop-card .title { font-weight: 400; font-size: 16px; line-height: 1.5; }
+    .drop-card .price-row { margin-top: auto; padding-top: .65rem; border-top: 1px solid var(--border); }
     .drop-card .price { color: var(--accent); font-weight: 500; }
-    .drop-card .usd { color: var(--fg-muted); font-size: 10px; }
-    .drop-card .status-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: .3rem; vertical-align: middle; }
+    .drop-card .usd { color: var(--fg-muted); font-size: 12px; }
+    .drop-card .status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: .4rem; vertical-align: middle; }
+    .drop-card .status-tag { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .status-live .status-tag { color: var(--accent); }
+    .status-sold .status-tag { color: var(--accent-2); }
+    .status-soon .status-tag { color: var(--accent-3); }
     .status-live .status-dot { background: var(--accent); animation: pulse 2s infinite; }
-    .status-soon .status-dot { background: var(--accent-3); }
     .status-sold .status-dot { background: var(--accent-2); }
-    .drop-card .status-tag { font-size: 10px; letter-spacing: .12em; color: var(--fg-muted); text-transform: uppercase; }
-    .drop-card.status-live .status-tag { color: var(--accent); }
-    .drop-card.status-sold .status-tag { color: var(--accent-2); }
-    .drop-card.status-soon .status-tag { color: var(--accent-3); }
+    .status-soon .status-dot { background: var(--accent-3); }
+    @media (hover: hover) { .drop-card:hover { background: #161616; } }
+    @media (min-width: 560px) { .drops-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 900px) { .drops-grid { grid-template-columns: repeat(3, 1fr); } }
 
-    /* Artists */
+    /* Artists: each row leads to that artist's drop */
     .artists-list { border-top: 1px solid var(--border); }
-    .artist-row { display: grid; grid-template-columns: 50px 1.4fr 1fr 1fr auto; gap: 1.5rem; padding: 1.1rem clamp(.6rem, 2vw, 1.2rem); border-bottom: 1px solid var(--border); align-items: center; font-size: 13px; transition: background .2s; margin-inline: clamp(-.6rem, -2vw, -1.2rem); }
-    .artist-row:hover { background: var(--bg-sub); }
-    .artist-row .idx { color: var(--fg-dim); font-size: 11px; }
-    .artist-row .handle { color: var(--fg); }
-    .artist-row .name { color: var(--fg-muted); }
-    .artist-row .stack { color: var(--accent-3); font-size: 11px; }
-    .artist-row .gh { color: var(--fg-muted); font-size: 11px; letter-spacing: .04em; transition: color .2s; }
-    .artist-row .gh:hover { color: var(--accent); }
-    .artist-row .gh::before { content: "↗ "; }
+    .artist-row { position: relative; z-index: 0; display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .1rem .6rem; align-items: baseline; padding: .85rem 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .artist-row::before { content: ""; position: absolute; inset: 0 -.75rem; z-index: -1; background: var(--bg-card); opacity: 0; transition: opacity .2s; }
+    .artist-row .idx, .artist-row .name, .artist-row .gh { color: var(--fg-muted); }
+    .artist-row .idx { font-size: 12px; }
+    .artist-row .handle { font-size: 15px; transition: color .2s; }
+    .artist-row .stack, .artist-row .work { color: var(--accent-3); }
+    .artist-row .work { grid-area: 1 / 3; text-align: right; }
+    .artist-row .name { grid-area: 2 / 2; }
+    .artist-row .gh { grid-area: 2 / 3; text-align: right; }
+    .artist-row .stack { grid-area: 3 / 2 / 4 / 4; }
+    .artist-row:is(:hover, :focus-visible, :active)::before { opacity: 1; }
+    .artist-row:focus-visible::before { inset: -3px; }
+    .artist-row:is(:hover, :focus-visible, :active) .handle { color: var(--accent); }
+    @media (max-width: 359.98px) { .artist-row .name, .artist-row .gh { font-size: 12px; } }
+    @media (min-width: 960px) {
+      .artists-list { display: grid; grid-template-columns: auto auto auto 1fr auto auto; column-gap: clamp(1.5rem, 3.4vw, 3.4rem); }
+      .artist-row { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: inherit; padding: 1rem 0; }
+      .artist-row > * { grid-area: auto !important; text-align: left !important; }
+      .artist-row .handle { font-size: 14px; }
+    }
 
     /* About */
-    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); }
-    .about-grid p { font-family: var(--font-sans); color: var(--fg); font-size: 15px; line-height: 1.7; max-width: 36rem; }
+    .about-grid { display: grid; gap: 2rem; }
+    .about-grid p { font-family: var(--font-sans); font-variant-numeric: normal; font-size: 16px; line-height: 1.7; max-width: 36rem; }  /* tabular figures would widen Inter's hyphens too */
     .about-grid p + p { margin-top: 1rem; }
-    .stack-list { border-top: 1px solid var(--border); font-size: 12px; }
-    .stack-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--border); align-items: baseline; }
-    .stack-row .k { color: var(--fg-muted); letter-spacing: .08em; }
-    .stack-row .v { color: var(--fg); }
-    .stack-row .tag { color: var(--accent); font-size: 10px; letter-spacing: .12em; }
+    .stack-list { container-type: inline-size; border-top: 1px solid var(--border); }
+    .stack-row { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; align-items: baseline; padding: .65rem 0; border-bottom: 1px solid var(--border); }
+    .stack-row .k { color: var(--fg-muted); font-size: 13px; }
+    .stack-row .v { grid-area: 2 / 1 / 3 / 3; }
+    .stack-row .tag { color: var(--accent); font-size: 12px; letter-spacing: .06em; }
+    @container (min-width: 500px) {
+      .stack-row { grid-template-columns: 7rem 1fr auto; padding: .75rem 0; }
+      .stack-row .v { grid-area: 1 / 2; }
+      .stack-row .tag { grid-area: 1 / 3; }
+    }
+    @media (min-width: 900px) { .about-grid { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); } }
+
+    /* Where a link lands, the line stays lit until the scroll arrives, then fades */
+    .stack-row, #manifesto { --bleed: .75rem; scroll-margin-top: 22vh; }
+    :is(.stack-row, .drop-card, #manifesto):target { --lit: #082D1B; animation: found 2s ease-out; }
+    @keyframes found { 0%, 60% { background-color: var(--lit); box-shadow: calc(var(--bleed, 0px) * -1) 0 var(--lit), var(--bleed, 0px) 0 var(--lit); } }
+
+    /* Reply line: what a demo button prints, above the status line */
+    .reply { position: fixed; bottom: var(--hud); left: 0; right: 0; z-index: 90; padding: .7rem var(--gutter); background: var(--bg); border-top: 1px solid var(--accent); opacity: 0; translate: 0 100%; pointer-events: none; transition: translate .28s var(--ease), opacity .28s; }
+    .reply.on { opacity: 1; translate: 0 0; }
+    .reply span { display: block; }
+    .reply .out { color: var(--accent); }
 
     /* Footer */
-    footer { padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem; border-top: 1px solid var(--border); font-size: 11px; color: var(--fg-muted); background: var(--bg); position: relative; z-index: 10; }
-    .foot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-bottom: 2rem; }
-    .foot-grid h4 { font-size: 11px; color: var(--accent); letter-spacing: .14em; margin-bottom: .8rem; text-transform: lowercase; }
-    .foot-grid h4::before { content: "> "; }
-    .foot-grid a { display: block; padding: .2rem 0; color: var(--fg-muted); }
-    .foot-grid a:hover { color: var(--fg); }
-    .foot-bottom { display: flex; justify-content: space-between; padding-top: 1.4rem; border-top: 1px solid var(--border); color: var(--fg-dim); flex-wrap: wrap; gap: 1rem; }
-    .foot-bottom .disclaimer { max-width: 36rem; color: var(--fg-muted); }
+    footer { padding: 2.5rem var(--gutter) calc(var(--hud) + 1.8rem); color: var(--fg-muted); background: var(--bg); position: relative; z-index: 10; }
+    .foot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem 1rem; margin-bottom: 1.8rem; }
+    .foot-grid h2 { font-weight: 500; font-size: 13px; color: var(--accent); letter-spacing: .1em; margin-bottom: .3rem; }
+    .foot-grid h2::before { content: "> "; content: "> " / ""; }
+    .foot-grid :is(a, span) { display: flex; align-items: center; width: fit-content; min-height: 44px; }
+    /* Bright and underlined leads somewhere on this page; grey is only a name */
+    .foot-grid a { color: var(--fg); text-decoration: underline 1px var(--border-strong); text-underline-offset: 5px; transition: color .2s, text-decoration-color .2s; }
+    .foot-grid a:is(:hover, :focus-visible, :active) { color: var(--accent); text-decoration-color: currentColor; }
+    .foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .8rem 2rem; padding-top: 1.4rem; border-top: 1px solid var(--border); font-size: 13px; }
+    .foot-bottom .disclaimer { max-width: 40rem; }
+    @media (min-width: 900px) { .foot-grid { grid-template-columns: repeat(4, 1fr); gap: 2rem; } }
 
     /* Glitch */
     .glitch { animation: glitch .12s steps(2, end) 1; }
@@ -215,64 +354,54 @@
       100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
     }
 
-    /* Mobile */
-    @media (max-width: 880px) {
-      .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 6rem; padding-bottom: 3rem; }
-      .preview-wrap { max-width: 100%; }
-      .drops-grid { grid-template-columns: 1fr 1fr; }
-      .stats-strip { grid-template-columns: 1fr 1fr; }
-      .stat:nth-child(2n) { border-right: 0; }
-      .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid var(--border); }
-      .about-grid { grid-template-columns: 1fr; }
-      .artist-row { grid-template-columns: 24px 1fr auto; gap: .6rem; }
-      .artist-row .name, .artist-row .stack { display: none; }
-      .foot-grid { grid-template-columns: 1fr 1fr; }
-      .hud-bottom .extra { display: none; }
-      .nav-links a:not(.connect) { display: none; }
-    }
-    @media (max-width: 480px) {
-      .drops-grid { grid-template-columns: 1fr; }
-      .stats-strip { grid-template-columns: 1fr 1fr; }
-      .sec-head { grid-template-columns: 1fr; gap: .6rem; }
-    }
+    /* Tight screens: drop the readouts that do not fit, never squeeze them */
+    @media (max-width: 879.98px) { .hud-bottom .extra { display: none; } }
+    @media (max-width: 559.98px) { #loader .dim { display: none; } }
+    @media (max-width: 359.98px) { .hud-top .lbl, .hud-bottom .ver { display: none; } }
+    @media (max-height: 480px) { :root { --hud: 0px; } .hud { display: none; } #site-menu::backdrop { top: 56px; } }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; transition-duration: 0.01s !important; }
-      #bg-canvas { display: none; }
-      nav .logo::after { animation: none; }
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+      #loader { display: none; }
+      .lattice i { transform: none !important; }  /* the dots brighten but stay put */
     }
-
-    ::selection { background: var(--accent); color: var(--bg); }
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">skip to main content</a>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <div class="cursor" id="cursor" aria-hidden="true"></div>
 
   <div id="loader" aria-hidden="true">
-    <div class="l-line"><span class="dim">[hex@node0]</span> <span class="ok">$</span> initializing runtime...</div>
-    <div class="l-line"><span class="dim">[hex@node0]</span> <span class="ok">$</span> connecting to mainnet... <span class="ok">✓</span></div>
-    <div class="l-line"><span class="dim">[hex@node0]</span> <span class="ok">$</span> verifying contracts 0xC0DE…F00D <span class="ok">✓</span></div>
-    <div class="l-line"><span class="dim">[hex@node0]</span> <span class="ok">$</span> loading generative seeds (256) <span class="ok">✓</span></div>
-    <div class="l-line"><span class="dim">[hex@node0]</span> <span class="ok">$</span> <span class="ok">ok.</span></div>
+    <div class="l-line"><span class="dim">[hex@node0]</span> $ initializing runtime...</div>
+    <div class="l-line"><span class="dim">[hex@node0]</span> $ connecting to mainnet... ✓</div>
+    <div class="l-line"><span class="dim">[hex@node0]</span> $ verifying contracts 0xC0DE…F00D ✓</div>
+    <div class="l-line"><span class="dim">[hex@node0]</span> $ loading generative seeds (256) ✓</div>
+    <div class="l-line"><span class="dim">[hex@node0]</span> $ ok.</div>
   </div>
 
-  <div class="hud hud-top">
-    <span><span class="dot"></span>block <span class="block" id="hud-block">#19,824,310</span></span>
-    <span class="ts" id="hud-ts">2026-05-22T14:23:08Z</span>
-  </div>
-
-  <nav>
-    <a href="#" class="logo">HEX</a>
-    <div class="nav-links">
-      <a href="#drops">drops</a>
-      <a href="#artists">artists</a>
-      <a href="#about">about</a>
-      <a href="#" class="connect">[ connect ]</a>
+  <header class="bar">
+    <div class="hud hud-top">
+      <span><span class="dot"></span><span class="lbl">block </span><span class="block" id="hud-block">#19,824,310</span></span>
+      <span class="ts" id="hud-ts">2026-05-22T14:23:08Z</span>
     </div>
-  </nav>
+    <div class="bar-row">
+      <a href="#top" class="logo">HEX</a>
+      <nav class="site-nav" aria-label="Sections">
+        <button class="btn menu-btn" type="button" popovertarget="site-menu" aria-controls="site-menu">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 5h14"/><path d="M1 11h14"/></svg><span>menu</span>
+        </button>
+        <ul id="site-menu" popover="auto">
+          <li><a href="#drops">drops</a></li>
+          <li><a href="#artists">artists</a></li>
+          <li><a href="#about">about</a></li>
+        </ul>
+      </nav>
+      <button class="btn connect br" type="button" data-cmd="connect --wallet" data-out="demo: HEX is fictional, so no wallet was opened.">connect</button>
+    </div>
+  </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero" id="top">
       <div class="hero-left">
         <p class="kicker">now minting · drop_142</p>
@@ -280,15 +409,15 @@
 
         <div class="drop-meta-line">
           <span class="k">artist</span>
-          <span class="v">@0xMartine <span style="color:var(--fg-dim)">·</span> <span style="color:var(--fg-muted)">Berlin / on-chain</span></span>
+          <span class="v">@0xMartine <span class="sub">· <span class="nb">Berlin / on-chain</span></span></span>
         </div>
         <div class="drop-meta-line">
           <span class="k">edition</span>
-          <span class="v">142 <span style="color:var(--fg-dim)">/</span> 256 minted</span>
+          <span class="v">142 <span class="sub">/</span> 256 minted</span>
         </div>
         <div class="drop-meta-line">
           <span class="k">price</span>
-          <span class="v accent">0.5 ETH <span style="color:var(--fg-muted); font-size:11px;">≈ $1,824.50</span></span>
+          <span class="v accent">0.5 ETH <span class="sub">≈ $1,824.50</span></span>
         </div>
         <div class="drop-meta-line">
           <span class="k">license</span>
@@ -299,30 +428,30 @@
           <span class="v countdown" id="countdown">02:14:33</span>
         </div>
 
-        <div class="progress-bar" aria-label="Edition progress: 142 of 256"></div>
+        <div class="progress-bar" role="progressbar" aria-label="Edition minted" aria-valuemin="0" aria-valuemax="256" aria-valuenow="142" aria-valuetext="142 of 256"></div>
 
         <div class="hero-actions">
-          <a href="#" class="btn primary">[ mint — 0.5 ETH ]</a>
-          <a href="#" class="btn">view contract ↗</a>
-          <a href="#" class="btn">verify on etherscan</a>
+          <button class="btn primary br" type="button" data-cmd="mint --drop 142" data-out="demo: HEX is fictional, so nothing was minted or charged.">mint — 0.5 ETH</button>
+          <a href="#contracts" class="btn">view contract <span class="arr down" aria-hidden="true">↓</span></a>
+          <button class="btn" type="button" data-cmd="verify 0xC0DE..F00D" data-out="demo: HEX is fictional, so there is no contract to check.">verify on etherscan</button>
         </div>
       </div>
 
       <div class="hero-right">
-        <div class="preview-wrap" id="preview-wrap">
-          <span class="preview-corner pc-tl">┌</span>
-          <span class="preview-corner pc-tr">┐</span>
-          <span class="preview-corner pc-br">┘</span>
-          <canvas class="preview-canvas" id="hero-preview" width="720" height="720" aria-label="Generative preview, hover to re-seed"></canvas>
-          <div class="preview-meta">
-            <span>seed <span class="seed" id="seed-display">0xA4F3</span></span>
-            <span class="hint">hover to re-seed →</span>
+        <div class="preview-wrap">
+          <button class="preview" id="preview" type="button" aria-label="Generative preview: broken rings over a grid of dots. Press to draw the next seed" aria-describedby="seed-line">
+            <canvas class="preview-canvas" id="hero-preview" width="720" height="720"></canvas>
+            <span class="lattice" id="lattice" aria-hidden="true"></span>
+          </button>
+          <div class="preview-meta" id="seed-line">
+            <span>seed <span class="seed" id="seed-display" aria-live="polite">0xA4F3</span></span>
+            <span>hover or tap to re-seed</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="stats-strip" style="padding-top:0; padding-bottom:0;">
+    <section class="stats-strip" aria-label="Gallery totals">
       <div class="stat">
         <div class="num">1,284</div>
         <div class="label">works minted</div>
@@ -332,7 +461,7 @@
         <div class="label">artists</div>
       </div>
       <div class="stat">
-        <div class="num">42</div>
+        <div class="num">141</div>
         <div class="label">drops shipped</div>
       </div>
       <div class="stat">
@@ -344,15 +473,15 @@
     <section id="drops">
       <div class="sec-head">
         <h2>drops / current_window</h2>
-        <span class="meta">showing 6 / 42 · sorted by block</span>
+        <span class="meta">showing 6 · sorted by id</span>
       </div>
 
       <div class="drops-grid">
-        <article class="drop-card status-live">
-          <canvas class="thumb" data-seed="42179" width="400" height="400"></canvas>
+        <article class="drop-card status-live" id="drop-a4f3">
+          <canvas class="thumb" data-seed="42227" width="400" height="400" aria-hidden="true"></canvas>
           <div class="row"><span class="hex">#0xA4F3</span><span class="ed">142/256</span></div>
           <div>
-            <div class="title">TERRA</div>
+            <h3 class="title">TERRA</h3>
             <div class="artist">@0xMartine</div>
           </div>
           <div class="price-row">
@@ -361,11 +490,11 @@
           </div>
         </article>
 
-        <article class="drop-card status-live">
-          <canvas class="thumb" data-seed="91823" width="400" height="400"></canvas>
+        <article class="drop-card status-live" id="drop-b291">
+          <canvas class="thumb" data-seed="91823" width="400" height="400" aria-hidden="true"></canvas>
           <div class="row"><span class="hex">#0xB291</span><span class="ed">89/100</span></div>
           <div>
-            <div class="title">Drift Field</div>
+            <h3 class="title">Drift Field</h3>
             <div class="artist">rho.eth</div>
           </div>
           <div class="price-row">
@@ -374,11 +503,11 @@
           </div>
         </article>
 
-        <article class="drop-card status-sold">
-          <canvas class="thumb" data-seed="14702" width="400" height="400"></canvas>
+        <article class="drop-card status-sold" id="drop-c014">
+          <canvas class="thumb" data-seed="14702" width="400" height="400" aria-hidden="true"></canvas>
           <div class="row"><span class="hex">#0xC014</span><span class="ed">1/1</span></div>
           <div>
-            <div class="title">Solitude IV</div>
+            <h3 class="title">Solitude IV</h3>
             <div class="artist">K. Saito (0xa4..f3)</div>
           </div>
           <div class="price-row">
@@ -387,24 +516,24 @@
           </div>
         </article>
 
-        <article class="drop-card status-soon">
-          <canvas class="thumb" data-seed="73291" width="400" height="400"></canvas>
-          <div class="row"><span class="hex">#0xD7E2</span><span class="ed">12/∞</span></div>
+        <article class="drop-card status-soon" id="drop-d7e2">
+          <canvas class="thumb" data-seed="73291" width="400" height="400" aria-hidden="true"></canvas>
+          <div class="row"><span class="hex">#0xD7E2</span><span class="ed">— / ∞ · 12 previews</span></div>
           <div>
-            <div class="title">unfolds</div>
+            <h3 class="title">unfolds</h3>
             <div class="artist">@nat__lin</div>
           </div>
           <div class="price-row">
             <span><span class="status-dot"></span><span class="status-tag">in 18h</span></span>
-            <span><span class="price">0.08 ETH</span> <span class="usd">$292</span></span>
+            <span><span class="price">0.08 ETH</span> <span class="usd">$291</span></span>
           </div>
         </article>
 
-        <article class="drop-card status-live">
-          <canvas class="thumb" data-seed="55214" width="400" height="400"></canvas>
+        <article class="drop-card status-live" id="drop-e9b1">
+          <canvas class="thumb" data-seed="55214" width="400" height="400" aria-hidden="true"></canvas>
           <div class="row"><span class="hex">#0xE9B1</span><span class="ed">40/50</span></div>
           <div>
-            <div class="title">Lattice/03</div>
+            <h3 class="title">Lattice/03</h3>
             <div class="artist">@0xVerso</div>
           </div>
           <div class="price-row">
@@ -413,16 +542,16 @@
           </div>
         </article>
 
-        <article class="drop-card status-soon">
-          <canvas class="thumb" data-seed="38914" width="400" height="400"></canvas>
+        <article class="drop-card status-soon" id="drop-f182">
+          <canvas class="thumb" data-seed="38914" width="400" height="400" aria-hidden="true"></canvas>
           <div class="row"><span class="hex">#0xF182</span><span class="ed">— / 128</span></div>
           <div>
-            <div class="title">Quiet Noise</div>
+            <h3 class="title">Quiet Noise</h3>
             <div class="artist">a.luna.eth</div>
           </div>
           <div class="price-row">
             <span><span class="status-dot"></span><span class="status-tag">in 3d</span></span>
-            <span><span class="price">0.18 ETH</span> <span class="usd">$657</span></span>
+            <span><span class="price">0.18 ETH</span> <span class="usd">$656</span></span>
           </div>
         </article>
       </div>
@@ -435,47 +564,53 @@
       </div>
 
       <div class="artists-list">
-        <a class="artist-row" href="#">
+        <a class="artist-row" href="#drop-a4f3">
           <span class="idx">01</span>
           <span class="handle">@0xMartine</span>
           <span class="name">Martine Holm</span>
           <span class="stack">[ Three.js · GLSL · Solidity ]</span>
           <span class="gh">github/0xmartine</span>
+          <span class="work">#0xA4F3 <span class="arr up" aria-hidden="true">↑</span></span>
         </a>
-        <a class="artist-row" href="#">
+        <a class="artist-row" href="#drop-b291">
           <span class="idx">02</span>
           <span class="handle">rho.eth</span>
           <span class="name">Roland Aze</span>
           <span class="stack">[ p5.js · Web Audio ]</span>
           <span class="gh">github/rho-eth</span>
+          <span class="work">#0xB291 <span class="arr up" aria-hidden="true">↑</span></span>
         </a>
-        <a class="artist-row" href="#">
+        <a class="artist-row" href="#drop-c014">
           <span class="idx">03</span>
           <span class="handle">K. Saito</span>
           <span class="name">0xa4..f3 / Tokyo</span>
           <span class="stack">[ Canvas2D · Plotter ]</span>
           <span class="gh">github/ksaito-art</span>
+          <span class="work">#0xC014 <span class="arr up" aria-hidden="true">↑</span></span>
         </a>
-        <a class="artist-row" href="#">
+        <a class="artist-row" href="#drop-d7e2">
           <span class="idx">04</span>
           <span class="handle">@nat__lin</span>
           <span class="name">Natalie Lin</span>
           <span class="stack">[ WebGL · Shader · ML ]</span>
           <span class="gh">github/natlin</span>
+          <span class="work">#0xD7E2 <span class="arr up" aria-hidden="true">↑</span></span>
         </a>
-        <a class="artist-row" href="#">
+        <a class="artist-row" href="#drop-e9b1">
           <span class="idx">05</span>
           <span class="handle">@0xVerso</span>
           <span class="name">v.collective</span>
           <span class="stack">[ Solidity · Foundry ]</span>
           <span class="gh">github/0xverso</span>
+          <span class="work">#0xE9B1 <span class="arr up" aria-hidden="true">↑</span></span>
         </a>
-        <a class="artist-row" href="#">
+        <a class="artist-row" href="#drop-f182">
           <span class="idx">06</span>
           <span class="handle">a.luna.eth</span>
           <span class="name">Ana Luna</span>
           <span class="stack">[ p5.js · Sound ]</span>
           <span class="gh">github/aluna-eth</span>
+          <span class="work">#0xF182 <span class="arr up" aria-hidden="true">↑</span></span>
         </a>
       </div>
     </section>
@@ -489,126 +624,118 @@
       <div class="about-grid">
         <div>
           <p>HEX is a curatorial layer for on-chain generative art. We publish artist-signed contracts, host deterministic previews from the seed, and pin every output to IPFS. The code is the work — the JPEG is just a render.</p>
-          <p>No off-chain pricing. No reserve auctions hidden behind a form. Every drop ships with its source on GitHub, a verifier on Etherscan, and a license in the metadata. Built by engineers, for collectors who read source.</p>
+          <p id="manifesto">No off-chain pricing. No reserve auctions hidden behind a form. Every drop ships with its source on GitHub, a verifier on Etherscan, and a license in the metadata. Built by engineers, for collectors who read source.</p>
         </div>
-        <div class="stack-list" aria-label="Technical stack">
+        <div class="stack-list">
           <div class="stack-row"><span class="k">chain</span><span class="v">Ethereum L1 · Base · OP Mainnet</span><span class="tag">live</span></div>
-          <div class="stack-row"><span class="k">contracts</span><span class="v">ERC-721A · ERC-1155 · Manifold</span><span class="tag">audited</span></div>
-          <div class="stack-row"><span class="k">storage</span><span class="v">IPFS · Arweave (pinned 2y)</span><span class="tag">live</span></div>
-          <div class="stack-row"><span class="k">licenses</span><span class="v">CC0 · MIT · CC BY-NC · All Rights</span><span class="tag">open</span></div>
+          <div class="stack-row" id="contracts"><span class="k">contracts</span><span class="v">ERC-721A · ERC-1155 · Manifold</span><span class="tag">audited</span></div>
+          <div class="stack-row" id="storage"><span class="k">storage</span><span class="v">IPFS · Arweave (pinned 2y)</span><span class="tag">live</span></div>
+          <div class="stack-row" id="licenses"><span class="k">licenses</span><span class="v">CC0 · MIT · CC BY-NC · All Rights</span><span class="tag">open</span></div>
           <div class="stack-row"><span class="k">runtime</span><span class="v">Vanilla JS · Canvas2D · WebGL</span><span class="tag">open</span></div>
-          <div class="stack-row"><span class="k">source</span><span class="v">github.com/hex-gallery</span><span class="tag">MIT</span></div>
-          <div class="stack-row"><span class="k">node</span><span class="v">node0.hex.gallery</span><span class="tag">99.98%</span></div>
+          <div class="stack-row" id="source"><span class="k">source</span><span class="v">github.com/hex-gallery</span><span class="tag">MIT</span></div>
+          <div class="stack-row" id="node"><span class="k">node</span><span class="v">node0.hex.gallery</span><span class="tag">99.98%</span></div>
           <div class="stack-row"><span class="k">version</span><span class="v">v0.4.2 · commit 0xC0DE..F00D</span><span class="tag">stable</span></div>
         </div>
       </div>
     </section>
   </main>
 
+  <p class="reply" id="reply" role="status"><span class="cmd"></span><span class="out"></span></p>
+
   <div class="hud hud-bottom">
     <span>
-      <span class="dot"></span>status: live
-      <span class="sep">|</span>latency: <span style="color:var(--fg)">12ms</span>
-      <span class="sep extra">|</span><span class="extra">gas: <span style="color:var(--fg)">24 gwei</span></span>
-      <span class="sep extra">|</span><span class="extra">peers: <span style="color:var(--fg)">38</span></span>
+      <span class="dot"></span>status: live<span class="sep" aria-hidden="true">|</span>latency: <span class="val">12ms</span><span class="extra"><span class="sep" aria-hidden="true">|</span>gas: <span class="val">24 gwei</span><span class="sep" aria-hidden="true">|</span>peers: <span class="val">38</span></span>
     </span>
-    <span style="color:var(--fg-muted)">hex_v0.4.2<span style="color:var(--accent);">_</span></span>
+    <span class="ver">hex_v0.4.2<span class="cur">_</span></span>
   </div>
 
   <footer>
     <div class="foot-grid">
       <div>
-        <h4>hex</h4>
+        <h2>hex</h2>
         <a href="#drops">drops</a>
         <a href="#artists">artists</a>
         <a href="#about">about</a>
-        <a href="#">manifesto</a>
+        <a href="#manifesto">manifesto</a>
       </div>
       <div>
-        <h4>protocol</h4>
-        <a href="#">contracts</a>
-        <a href="#">licenses</a>
-        <a href="#">RSS</a>
-        <a href="#">status</a>
+        <h2>protocol</h2>
+        <a href="#contracts">contracts</a>
+        <a href="#licenses">licenses</a>
+        <a href="#node">status</a>
+        <span>RSS</span>
       </div>
       <div>
-        <h4>source</h4>
-        <a href="#">github</a>
-        <a href="#">etherscan</a>
-        <a href="#">ipfs gateway</a>
-        <a href="#">verifier</a>
+        <h2>source</h2>
+        <a href="#source">github</a>
+        <a href="#storage">ipfs gateway</a>
+        <span>etherscan</span>
+        <span>verifier</span>
       </div>
       <div>
-        <h4>social</h4>
-        <a href="#">twitter / x</a>
-        <a href="#">farcaster</a>
-        <a href="#">discord</a>
-        <a href="#">are.na</a>
+        <h2>social</h2>
+        <span>twitter / x</span>
+        <span>farcaster</span>
+        <span>discord</span>
+        <span>are.na</span>
       </div>
     </div>
     <div class="foot-bottom">
-      <span class="disclaimer">HEX is a fictional platform created for design research. It does not exist. No real blockchain data is shown.</span>
-      <span>© 2026 · hex.gallery · MIT</span>
+      <p class="disclaimer">HEX is a fictional platform created for design research. It does not exist. No real blockchain data is shown.</p>
+      <p>© 2026 · hex.gallery · MIT</p>
     </div>
   </footer>
 
   <script>
     (function () {
       'use strict';
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const isTouch = window.matchMedia('(hover: none)').matches;
+      const $ = (id) => document.getElementById(id);
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const two = (n) => String(n).padStart(2, '0');
 
-      // ───── Loader ─────
-      const loader = document.getElementById('loader');
-      setTimeout(() => { loader.classList.add('hidden'); }, prefersReduced ? 300 : 1900);
+      // ───── Loader: a press or Esc ends it early ─────
+      const loader = $('loader');
+      const boot = () => loader.remove();
+      loader.addEventListener('click', boot);
+      loader.addEventListener('animationend', (e) => { if (e.target === loader) boot(); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') boot(); });
 
-      // ───── Crosshair cursor ─────
-      const cursor = document.getElementById('cursor');
-      let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-      let cx = mx, cy = my;
-      if (!isTouch) {
-        window.addEventListener('mousemove', (e) => {
-          mx = e.clientX; my = e.clientY;
-        }, { passive: true });
-        function moveCursor() {
-          cx += (mx - cx) * 0.35;
-          cy += (my - cy) * 0.35;
-          cursor.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
-          requestAnimationFrame(moveCursor);
-        }
-        moveCursor();
-      } else {
-        cursor.style.display = 'none';
-      }
+      // ───── Menu ─────
+      const menu = $('site-menu');
+      const closeMenu = () => { if (menu.matches(':popover-open')) menu.hidePopover(); };
+      menu.addEventListener('click', (e) => { if (e.target.closest('a')) closeMenu(); });
+      window.matchMedia('(min-width: 700px)').addEventListener('change', closeMenu);
+
+      // ───── Demo buttons answer on the reply line ─────
+      const reply = $('reply');
+      let replyTimer;
+      document.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => {
+        reply.classList.add('on');
+        reply.querySelector('.cmd').textContent = '$ ' + b.dataset.cmd;
+        reply.querySelector('.out').textContent = b.dataset.out;
+        clearTimeout(replyTimer);
+        replyTimer = setTimeout(() => reply.classList.remove('on'), 7000);
+      }));
 
       // ───── HUD: block & timestamp ─────
       let block = 19824310;
-      const blockEl = document.getElementById('hud-block');
-      const tsEl = document.getElementById('hud-ts');
-      function fmtBlock(n) { return '#' + n.toLocaleString('en-US'); }
-      function tickTs() {
-        const d = new Date();
-        const pad = (x) => String(x).padStart(2, '0');
-        const iso = `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}Z`;
-        tsEl.textContent = iso;
-      }
+      const blockEl = $('hud-block');
+      const tsEl = $('hud-ts');
+      function tickTs() { tsEl.textContent = new Date().toISOString().slice(0, 19) + 'Z'; }
       tickTs();
       setInterval(tickTs, 1000);
       setInterval(() => {
         block += Math.floor(Math.random() * 2) + 1;
-        blockEl.textContent = fmtBlock(block);
+        blockEl.textContent = '#' + block.toLocaleString('en-US');
       }, 12000);
 
       // ───── Countdown ─────
       let cdSec = 2 * 3600 + 14 * 60 + 33;
-      const cdEl = document.getElementById('countdown');
+      const cdEl = $('countdown');
       function tickCd() {
         if (cdSec <= 0) cdSec = 24 * 3600;
-        const h = Math.floor(cdSec / 3600);
-        const m = Math.floor((cdSec % 3600) / 60);
-        const s = cdSec % 60;
-        const pad = (x) => String(x).padStart(2, '0');
-        cdEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+        cdEl.textContent = [cdSec / 3600, cdSec % 3600 / 60, cdSec % 60].map((n) => two(Math.floor(n))).join(':');
         cdSec--;
       }
       tickCd();
@@ -624,16 +751,21 @@
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
+      const newSeed = () => Math.floor(Math.random() * 0x10000);
 
-      // ───── Hero generative preview ─────
-      const heroCanvas = document.getElementById('hero-preview');
-      const seedDisp = document.getElementById('seed-display');
-      const heroCtx = heroCanvas.getContext('2d');
-      let heroSeed = 0xA4F3;
+      // ───── Generative art: one seed, one drawing ─────
+      function sharpen(canvas) {
+        canvas.dataset.size = canvas.width;
+        canvas.width = canvas.height = canvas.width * ratio;
+        canvas.getContext('2d').scale(ratio, ratio);
+        return canvas;
+      }
 
-      function drawGenerative(canvas, ctx, seed) {
-        const w = canvas.width, h = canvas.height;
+      function drawGenerative(canvas, seed) {
+        const ctx = canvas.getContext('2d');
+        const w = Number(canvas.dataset.size), h = w;
         const rng = mulberry32(seed);
+        ctx.globalAlpha = 1;
         ctx.fillStyle = '#0A0A0A';
         ctx.fillRect(0, 0, w, h);
 
@@ -642,13 +774,12 @@
         ctx.lineWidth = 1;
         const grid = 8;
         for (let i = 1; i < grid; i++) {
+          const at = Math.floor(i * w / grid) + 0.5;
           ctx.beginPath();
-          ctx.moveTo((i * w / grid) | 0 + 0.5, 0);
-          ctx.lineTo((i * w / grid) | 0 + 0.5, h);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(0, (i * h / grid) | 0 + 0.5);
-          ctx.lineTo(w, (i * h / grid) | 0 + 0.5);
+          ctx.moveTo(at, 0);
+          ctx.lineTo(at, h);
+          ctx.moveTo(0, at);
+          ctx.lineTo(w, at);
           ctx.stroke();
         }
 
@@ -671,7 +802,6 @@
         }
 
         // scatter dots
-        ctx.globalAlpha = 1;
         for (let i = 0; i < 140; i++) {
           const x = rng() * w, y = rng() * h;
           const sz = rng() < 0.92 ? 1 : 3;
@@ -692,65 +822,104 @@
           ctx.lineTo(w, y + (rng() - 0.5) * 80);
           ctx.stroke();
         }
-        ctx.globalAlpha = 1;
       }
 
-      drawGenerative(heroCanvas, heroCtx, heroSeed);
-
-      const previewWrap = document.getElementById('preview-wrap');
+      // ───── Hero preview: hover, tap or Enter draws the next seed ─────
+      const pad = $('preview');
+      const heroCanvas = sharpen($('hero-preview'));
+      const seedDisp = $('seed-display');
+      drawGenerative(heroCanvas, 0xA4F3);
       function reseedHero() {
-        heroSeed = Math.floor(Math.random() * 0xFFFFF);
-        const hexStr = '0x' + heroSeed.toString(16).toUpperCase().padStart(4, '0');
-        seedDisp.textContent = hexStr;
-        drawGenerative(heroCanvas, heroCtx, heroSeed);
+        const seed = newSeed();
+        seedDisp.textContent = '0x' + seed.toString(16).toUpperCase().padStart(4, '0');
+        drawGenerative(heroCanvas, seed);
       }
-      if (!prefersReduced) {
-        previewWrap.addEventListener('mouseenter', reseedHero);
-        previewWrap.addEventListener('click', reseedHero);
-      }
+      pad.addEventListener('click', reseedHero);
+      if (!calm) pad.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') reseedHero(); });
 
-      // ───── Drops thumbnails ─────
-      document.querySelectorAll('.drop-card .thumb').forEach((cv) => {
-        const seed = parseInt(cv.dataset.seed, 10);
-        drawGenerative(cv, cv.getContext('2d'), seed);
-        if (!prefersReduced) {
-          cv.parentElement.addEventListener('mouseenter', () => {
-            const ns = Math.floor(Math.random() * 0xFFFFF);
-            drawGenerative(cv, cv.getContext('2d'), ns);
-          });
+      // ───── Magnet lattice: the dots lean toward the hand, brighten, spring back ─────
+      // Motion after UI Moments "Magnet Grid" (MIT, github.com/guanmo-ai/ui-moments)
+      const N = 15;
+      const dots = Array.from({ length: N * N }, (_, i) => ({
+        el: $('lattice').appendChild(document.createElement('i')),
+        x: (i % N + 1) / (N + 1),
+        y: (Math.floor(i / N) + 1) / (N + 1),
+        p: 0,
+      }));
+      function pull(x, y) {  // 0 to 1 inside the frame
+        const w = pad.clientWidth, reach = w * 0.25;
+        for (const d of dots) {
+          const dx = (x - d.x) * w, dy = (y - d.y) * w;
+          const far = Math.hypot(dx, dy) || 1;
+          const p = Math.max(0, 1 - far / reach);
+          if (!p && !d.p) continue;
+          d.p = p;
+          d.el.style.transform = `translate(${dx / far * p * 11}px, ${dy / far * p * 11}px) scale(${1 + p * 2.5})`;
+          d.el.style.opacity = 0.25 + p * 0.75;
         }
+      }
+      const letGo = () => pull(-9, -9);  // a hand far outside pulls nothing
+
+      let frame = 0, hand;
+      function follow() {
+        frame = 0;
+        const box = pad.getBoundingClientRect();
+        pull((hand.clientX - box.left) / box.width, (hand.clientY - box.top) / box.height);
+      }
+      pad.addEventListener('pointermove', (e) => { hand = e; frame ||= requestAnimationFrame(follow); });
+      pad.addEventListener('pointerdown', (e) => { hand = e; follow(); });
+      pad.addEventListener('pointerleave', () => { cancelAnimationFrame(frame); frame = 0; letGo(); });
+
+      // Arrow keys move the pull, but only after a keyboard focus: a mouse user keeps arrow-key scrolling
+      let at = null;
+      pad.addEventListener('focus', () => { if (pad.matches(':focus-visible')) { at = [0.5, 0.5]; pull(...at); } });
+      pad.addEventListener('blur', () => { at = null; letGo(); });
+      pad.addEventListener('keydown', (e) => {
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!step || !at) return;
+        e.preventDefault();
+        at = at.map((v, i) => Math.min(1, Math.max(0, v + step[i] / (N + 1))));
+        pull(...at);
+      });
+
+      // ───── Drops thumbnails: hover shows another seed, leaving brings the work back ─────
+      document.querySelectorAll('.drop-card').forEach((card) => {
+        const cv = sharpen(card.querySelector('.thumb'));
+        const own = Number(cv.dataset.seed);
+        drawGenerative(cv, own);
+        if (calm) return;
+        card.addEventListener('mouseenter', () => drawGenerative(cv, newSeed()));
+        card.addEventListener('mouseleave', () => drawGenerative(cv, own));
       });
 
       // ───── Background particle field ─────
-      const bg = document.getElementById('bg-canvas');
+      const bg = $('bg-canvas');
       const bgCtx = bg.getContext('2d');
-      let dpr = Math.min(window.devicePixelRatio || 1, 2);
       let bw = 0, bh = 0;
+      const particles = Array.from({ length: window.innerWidth < 760 ? 80 : 200 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.18,
+        r: Math.random() < 0.85 ? 0.6 : 1.2,
+        a: 0.1 + Math.random() * 0.4,
+      }));
+      function dot(p, a) {
+        bgCtx.fillStyle = `rgba(0,255,136,${a})`;
+        bgCtx.fillRect(p.x, p.y, p.r * 2, p.r * 2);
+      }
       function resizeBg() {
-        bw = window.innerWidth;
-        bh = window.innerHeight;
-        bg.width = bw * dpr;
-        bg.height = bh * dpr;
-        bg.style.width = bw + 'px';
-        bg.style.height = bh + 'px';
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // The canvas is 100lvh tall, so a phone's sliding address bar changes nothing here
+        if (bg.clientWidth === bw && bg.clientHeight === bh) return;
+        bw = bg.clientWidth;
+        bh = bg.clientHeight;
+        bg.width = bw * ratio;
+        bg.height = bh * ratio;
+        bgCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        if (calm) particles.forEach((p) => dot(p, p.a));  // one still frame
       }
       resizeBg();
       window.addEventListener('resize', resizeBg);
-
-      const mobile = window.innerWidth < 760;
-      const PARTICLE_COUNT = mobile ? 80 : 200;
-      const particles = [];
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        particles.push({
-          x: Math.random() * bw,
-          y: Math.random() * bh,
-          vx: (Math.random() - 0.5) * 0.18,
-          vy: (Math.random() - 0.5) * 0.18,
-          r: Math.random() < 0.85 ? 0.6 : 1.2,
-          a: 0.1 + Math.random() * 0.4,
-        });
-      }
 
       let pmx = -9999, pmy = -9999;
       window.addEventListener('mousemove', (e) => { pmx = e.clientX; pmy = e.clientY; }, { passive: true });
@@ -758,15 +927,13 @@
       let lastT = 0;
       const FRAME = 1000 / 30;
       function bgLoop(t) {
-        if (prefersReduced) return;
         requestAnimationFrame(bgLoop);
         if (t - lastT < FRAME) return;
         lastT = t;
 
         bgCtx.clearRect(0, 0, bw, bh);
 
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
+        for (const p of particles) {
           // cursor-attract subtly
           const dx = pmx - p.x, dy = pmy - p.y;
           const dist2 = dx * dx + dy * dy;
@@ -788,23 +955,13 @@
           if (p.y > bh + 10) p.y = -10;
 
           // brighter near cursor
-          let a = p.a;
-          if (dist2 < 14000) a = Math.min(1, a + (1 - dist2 / 14000) * 0.6);
-          bgCtx.fillStyle = `rgba(0,255,136,${a})`;
-          bgCtx.fillRect(p.x, p.y, p.r * 2, p.r * 2);
+          dot(p, dist2 < 14000 ? Math.min(1, p.a + (1 - dist2 / 14000) * 0.6) : p.a);
         }
       }
-      if (!prefersReduced) requestAnimationFrame(bgLoop);
-      else {
-        // single static draw
-        for (const p of particles) {
-          bgCtx.fillStyle = `rgba(0,255,136,${p.a})`;
-          bgCtx.fillRect(p.x, p.y, p.r * 2, p.r * 2);
-        }
-      }
+      if (!calm) requestAnimationFrame(bgLoop);
 
       // ───── Glitch on section reveal ─────
-      if (!prefersReduced) {
+      if (!calm) {
         const io = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {

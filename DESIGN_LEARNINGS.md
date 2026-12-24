@@ -10,8 +10,8 @@ digitalペルソナは、エンジニア出身でETH/SOLを保有する25–40�
 
 - ヘッダーとフッターを HUD（Heads-Up Display）化し、ブロック高度と接続ステータスを常時表示。「いまブロックチェーン上にいる」という体感を作った。
 - ヒーローは drop（販売開始）のカウントダウン+ canvas プレビュー。ホバーで再生成し、生成系作品の本質を直接見せる。
-- アーティストプロフィールには必ず GitHub リンクを置き、「コードを読める」ことを前提とした。
-- 背景に WebGL 粒子フィールドを 30fps cap で動かし、生命感のあるダークモードを成立させた。
+- アーティストの行には必ず GitHub の名前を置き、「コードを読める」ことを前提とした。店が架空なので名前は文字にし、行はその作家の作品へつなぐ。
+- 背景に Canvas2D の粒子フィールドを 30fps cap で動かし、生命感のあるダークモードを成立させた。
 
 ## CSS
 
@@ -20,41 +20,42 @@ digitalペルソナは、エンジニア出身でETH/SOLを保有する25–40�
 ```css
 :root {
   --bg: #000000;
-  --fg: #e6e6e6;
-  --accent: #00ff88;       /* electric green, terminal phosphor */
-  --link: #5aa9ff;
-  --error: #ff3a3a;
+  --fg: #E6E6E6;
+  --fg-muted: #8F8F8F;       /* small type */
+  --border-strong: #3A3A3A;  /* lines only */
+  --accent: #00FF88;         /* electric green, terminal phosphor */
+  --accent-2: #FF3C68;       /* sold */
+  --accent-3: #1FA8FF;       /* hex IDs, licenses */
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-hero: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Inter', sans-serif;
 }
 
 /* HUD that survives scroll */
-.hud {
+.bar, .hud-bottom {
   position: fixed;
-  inset: 0 0 auto 0;
-  font-family: var(--font-mono);
-  font-size: .72rem;
-  letter-spacing: .15em;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background: rgb(0 0 0 / .86);
+  backdrop-filter: blur(8px);
 }
+.hud { height: 28px; font-size: 12px; letter-spacing: .02em; }
 
 /* generative canvas behind everything */
-canvas#field {
-  position: fixed; inset: 0;
-  z-index: -1;
-  opacity: .55;
-  mix-blend-mode: screen;
+#bg-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100lvh;   /* a phone's sliding address bar never resizes it */
+  pointer-events: none;
+  opacity: .85;
 }
 ```
 
-色は黒・白系の少数+蛍光グリーン+ステータス色（link / error）に厳格に絞った。情報パネルの密度は CSS Grid と `font-feature-settings: 'tnum'` で揃え、エンジニアが読みやすい数値ブロックを作った。
+色は黒・白系の少数+蛍光グリーン+ステータス色（番号とこれからの青 / 売り切れの赤）に厳格に絞った。情報パネルの密度は CSS Grid と `font-variant-numeric: tabular-nums` で揃え、エンジニアが読みやすい数値ブロックを作った。
 
 ## アニメーション
 
-- canvasの粒子は30fps cap、`prefers-reduced-motion: reduce` で停止。
-- 作品サムネは hover で再生成（loadではなく interaction で動く）— 「インタラクションが作品の一部」であるため。
-- ローダーは出さない代わりに、ブロック高度の数字が常にカウントアップする小さな動きで「生きている」感を維持。
+- canvasの粒子は30fps cap、`prefers-reduced-motion: reduce` で静止画にする。
+- 作品サムネは hover で別の seed を見せ（loadではなく interaction で動く）、離れると元の絵に戻す — 「インタラクションが作品の一部」であるため。
+- ヒーローのプレビューでは、重ねた点の格子が手元へ寄って明るくなり、ばねで戻る。
+- ローダーはコマンドが 5 行流れる 1.2 秒だけ。そのあとは、ブロック高度の数字がカウントアップする小さな動きで「生きている」感を維持。
 
 ## フォント
 
@@ -69,21 +70,29 @@ JetBrains Monoはコード以外でも軸として機能する。Space Grotesk �
 ボタンはターミナルプロンプトの再解釈。
 
 ```
-$ mint --drop=0042 ▌
-$ connect_wallet ▌
+[ mint — 0.5 ETH ]   →   $ mint --drop 142
+[ connect ]          →   $ connect --wallet
 ```
 
-`▌` のカーソル点滅を CSS animation で再現し、クリック対象であることを示す。背景塗りはせず、線と文字のみ。
+角括弧は、いちばん押してほしい 2 つ（mint と connect）の印で、触れると括弧が左右に開く。緑の塗りは mint の 1 つだけで、ほかは線と文字のみ。押すと、状態行の上に打ったコマンドと返事が出る。
 
 ## UI/UX
 
 - 価格は ETH 表記が主、USD 換算は subtle に。
-- すべてのアセットページに License: CC BY 4.0 / CC0 などのバッジを必須化。
-- 作家ページから直接 GitHub repo と Etherscan address に飛べる導線。
-- Discord 招待リンクをグローバルナビに据え置く（コミュニティが製品である、というWeb3の前提）。
+- License（CC0 など）は、価格と同じ並びに同じ大きさで出す。
+- contract と verify は mint の隣に置き、買う前に確かめられる順にする。
+- ナビは drops / artists / about と connect だけ。外のコミュニティの名前はフッターにまとめる。
 
 ## レイアウト
 
-3カラムの密なグリッド。コードエディタの行番号ガターを参考に、左端にブロック高度・タイムスタンプを通している。
+3カラム×2段の密なグリッドで、罫線はセルの間の 1px の隙間が作る。コードエディタの行番号ガターを参考に、作家の一覧は左端に 01〜06 の番号を通している。
 
 スクロール時にもHUDが上下に貼り付き、画面の中央ペインだけがコンテンツとして移動する — ターミナルマルチプレクサ（tmux）の精神を踏襲。
+
+## 2026-12 の見直し
+
+- 「暗い」と「読めない」は別のもの。地は真っ黒のまま、文字だけを 4.5:1 以上に上げても、暗い画面の印象は変わらない。濃い灰は線に限る。
+- カーソルは、CSS の `cursor` で絵だけを替える。スクリプトで追いかける十字は必ず遅れ、開いた直後は画面の真ん中に置き去りになる。
+- `tabular-nums` は等幅でない本文に掛けない。Inter ではハイフンまで数字の幅になり、「on - chain」のように見える。
+- 格子の列は `1.1fr .9fr` でなく `minmax(0, 11fr) minmax(0, 9fr)` と書く。字体が届く前に題が広がると、残りの列の合計が 1fr に満たず、右の絵が縮んで左へずれる。
+- 磁石のような動きは作品にだけ付ける。点を絵の格子の交わる所に重ねると、触れていないときは絵の一部に見える。

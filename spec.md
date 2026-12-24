@@ -3,7 +3,7 @@
 **Status:** Approved
 **Author:** torifo
 **Created:** 2026-05-22
-**Updated:** 2026-05-22
+**Updated:** 2026-12-24
 
 ---
 
@@ -58,19 +58,20 @@
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-01 | ローディング：ターミナル風 boot シーケンス（`> initializing... > connecting node... > ok`） | P0 |
-| FR-02 | Canvas/WebGL ジェネラティブ背景（粒子 or noise field、低 FPS で抑える） | P0 |
+| FR-01 | ローディング：ターミナル風 boot シーケンス（`$ initializing runtime...` から `$ ok.` まで 5 行）。合わせて 1.2 秒、押すか Esc で飛ばせる。動きを減らす設定では出さない | P0 |
+| FR-02 | Canvas2D のジェネラティブ背景（粒子、30fps で抑える） | P0 |
 | FR-03 | 固定 HUD：左上ブロック高度（偽データ）、右上 timestamp、下部 status line | P0 |
 | FR-04 | ヒーロー：現在 drop タイトル + 残り mint 数 + 残り時間カウントダウン | P0 |
-| FR-05 | 作品グリッド：thumbnail grid、各カードに hex ID `#A4F3` 表示 | P0 |
-| FR-06 | ジェネラティブプレビュー：ホバー or クリックで Canvas が再生成される | P0 |
-| FR-07 | Drop 詳細：edition size, license (CC0/MIT/All Rights), artist GitHub | P0 |
-| FR-08 | About セクション：technical stack (ETH/SOL/L2), open source links | P1 |
-| FR-09 | Status / Stats ストリップ：total works, total artists, total drops（mono numerals） | P1 |
-| FR-10 | カスタムカーソル：crosshair（左右上下4本線） | P1 |
+| FR-05 | 作品グリッド：thumbnail grid、各カードに hex ID `#A4F3` 表示。まだ始まっていない drop は mint 済みの数を「—」にし、先に見せる絵の数は「12 previews」と書く | P0 |
+| FR-06 | ジェネラティブプレビュー：ホバー・タップ・Enter で Canvas が次の種（seed）から描き直され、点の格子が手元へ寄る | P0 |
+| FR-07 | Drop 詳細：edition size, license (CC0/MIT/All Rights), artist GitHub。店が架空なので GitHub の名前は文字で置き、作家の行はその作家の作品へつなぐ | P0 |
+| FR-08 | About セクション：technical stack (Ethereum L1 / Base / OP Mainnet)、契約・保存先・ライセンス・ソースの一覧 | P1 |
+| FR-09 | Status / Stats ストリップ：total works, total artists, total drops（mono numerals）。drops は、いま mint 中の番号の 1 つ前までの数（drop_142 が mint 中なら 141） | P1 |
+| FR-10 | カーソル：crosshair（緑の十字）。CSS の `cursor` で標準のカーソルの絵だけを替え、押せる所は標準の指のまま | P1 |
 | FR-11 | スクロール時のターミナル風カーソル点滅（_） | P2 |
-| FR-12 | モバイル対応（375px基準、WebGL は低解像度に） | P0 |
+| FR-12 | モバイル対応（360px基準。リンクは「menu」で帯の下に `ls` の出力のように並べる） | P0 |
 | FR-13 | グリッチ遷移（セクション切替時にスキャンライン1フレーム） | P2 |
+| FR-14 | mint / connect / verify は押すと、下の状態行の上に「見本なので何も起きない」と返事を出す | P0 |
 
 ---
 
@@ -82,11 +83,12 @@
 --bg-sub:    #0A0A0A;   /* ほぼ黒、セクション分離 */
 --bg-card:   #111111;   /* カードバック */
 --fg:        #E6E6E6;   /* off-white, 完全白を避ける */
---fg-muted:  #6E6E6E;   /* secondary text */
---fg-dim:    #3A3A3A;   /* tertiary, 罫線 */
+--fg-muted:  #8F8F8F;   /* 小さな文字（黒地で 6.5:1、カードで 5.8:1） */
+--fg-ghost:  #5E5E5E;   /* 題の「/」だけ（大きな文字で 3.2:1） */
 --border:    #1F1F1F;   /* 細罫線、scanline 風 */
+--border-strong: #3A3A3A;   /* 区切りの線とボタンの枠。文字には使わない */
 --accent:    #00FF88;   /* electric green, terminal classic */
---accent-2:  #FF3C68;   /* error red, mint失敗時など */
+--accent-2:  #FF3C68;   /* error red, 売り切れ（sold） */
 --accent-3:  #1FA8FF;   /* link blue, hex string */
 ```
 
@@ -96,12 +98,12 @@
 --font-display: 'Space Grotesk', 'Inter', sans-serif;  /* ヒーロー大型のみ */
 --font-sans:    'Inter', sans-serif;                   /* body 長文時のみ */
 ```
-- Google Fonts CDN: JetBrains Mono (wght 400, 500, 700), Space Grotesk (wght 500, 700), Inter (wght 400)
+- Google Fonts CDN: JetBrains Mono (wght 400, 500, 700), Space Grotesk (wght 700), Inter (wght 400)。最初の描画を止めない形（`media="print"` から `all` へ）で読む
 - 基本は全 mono（コード美学の徹底）
 - ヒーロー巨大数字のみ Space Grotesk
-- Display サイズ: clamp(3.5rem, 10vw, 11rem)、tabular-nums
-- Body サイズ: 14px / line-height 1.6 / mono
-- HUD サイズ: 11px / mono / accent green
+- Display サイズ: clamp(3.4rem, 9.8vw, 9rem)
+- Body サイズ: 14px / line-height 1.6 / mono、about の文章だけ 16px / 1.7 / Inter（`tabular-nums` は外す）
+- HUD サイズ: 12px / mono / 灰（値は白、block と点は緑）。12px より小さい文字は置かない
 
 ### Numerals & Code
 - 数値は必ず tabular-nums + mono
@@ -111,26 +113,30 @@
 
 ### Spacing
 ```css
---space-xl: clamp(4rem, 8vw, 7rem);
---space-md: 1.2rem;
---space-sm: 0.5rem;
---grid-gap: 1px;            /* セル間1px、grid 罫線として機能 */
+--section: 4rem;            /* 節の上下。900px から 6.5rem */
+--gutter:  max(clamp(1rem, 4vw, 2.5rem), (100vw - 1360px) / 2);  /* 帯・節・フッターで共通の左右。中身は 1360px まで */
+--hud:     28px;            /* 上下の計器の帯 */
+--bar:     84px;            /* 頭の帯（計器 28px ＋ 名前とリンク 56px） */
+/* drops-grid の gap: 1px;     セル間1px、grid 罫線として機能 */
 ```
 
 ### Motion
 ```css
---ease:    cubic-bezier(0.7, 0, 0.3, 1);
-/* loader: typewriter 各行 0.3s stagger */
-/* WebGL bg: requestAnimationFrame, 30fps cap */
-/* generative preview: canvas regenerate on hover, 0.4s ease */
-/* scroll reveal: opacity step (not gradient), 1 frame snap */
-/* glitch: clip-path scanline jump 0.08s */
+--ease:    cubic-bezier(0.16, 1, 0.3, 1);
+--spring:  cubic-bezier(0.3, 1.45, 0.5, 1);
+/* loader: 各行 0.15s ずつ遅れて出て、0.95s から 0.25s で消える（合わせて 1.2s） */
+/* bg: requestAnimationFrame, 30fps cap */
+/* generative preview: hover / tap / Enter で次の seed を 1 フレームで描く */
+/* lattice: 15 × 15 の点が手元へ寄る。寄る・戻る 0.45s --spring、明るさ 0.3s */
+/* buttons: 角括弧が左右へ 3px 開く 0.25s、押すと scale .97 を 0.06s */
+/* found: リンクで飛んだ先の行が緑に光り、2s で消える */
+/* glitch: clip-path scanline jump 0.12s */
 /* terminal cursor: blink 1s infinite step-end */
 ```
 
 ### Background Canvas
-- WebGL or Canvas2D で粒子フィールド
-- 200–400 粒子、cursor 周辺で密度上昇
+- Canvas2D で粒子フィールド
+- 200 粒子（スマホは 80）、cursor 周辺で寄って明るくなる
 - 色は accent green を低彩度で
 - prefers-reduced-motion で静止画に切替
 
@@ -140,20 +146,26 @@
 
 ```
 index.html
-├── #bg-canvas           # WebGL ジェネラティブ背景
-├── .hud-top             # 左上 block高度 / 右上 timestamp
-├── .hud-bottom          # ステータスライン "> status: live | latency: 12ms | ..."
-├── nav                  # 左 "HEX" mono / 右 drops / artists / about / connect
-├── .hero
-│   ├── .drop-meta       # > NOW MINTING / Edition 142 of 256
-│   ├── .drop-title      # 大型 Space Grotesk タイトル
-│   ├── .countdown       # 残り時間 mono tabular
-│   └── .preview-canvas  # ジェネラティブ プレビュー (interactive)
-├── .stats-strip         # WORKS / ARTISTS / DROPS / VOLUME 数字
-├── .section#drops       # 作品サムネ grid、hex ID + edition
-├── .section#artists     # アーティストリスト + GitHub
-├── .section#about       # 技術スタック・ライセンス
-├── footer               # license, status URL, RSS, source
+├── .skip                # 本文へのリンク（選んだときだけ見える）
+├── #bg-canvas           # Canvas2D ジェネラティブ背景
+├── #loader              # boot シーケンス（1.2 秒）
+├── header.bar
+│   ├── .hud-top         # 左上 block高度 / 右上 timestamp
+│   └── .bar-row         # "HEX_" / nav（drops, artists, about。700px 未満は popover）/ [ connect ]
+├── main
+│   ├── .hero#top
+│   │   ├── .kicker      # > now minting · drop_142
+│   │   ├── .drop-title  # 大型 Space Grotesk タイトル（h1）
+│   │   ├── .drop-meta-line  # artist / edition / price / license / ends in（.countdown）
+│   │   ├── .hero-actions    # [ mint ] / view contract / verify on etherscan
+│   │   └── .preview     # ジェネラティブ プレビュー（button）+ .lattice 点の格子
+│   ├── .stats-strip     # WORKS / ARTISTS / DROPS / VOLUME 数字
+│   ├── section#drops    # 作品サムネ grid、hex ID + edition
+│   ├── section#artists  # アーティストリスト + GitHub の名前。行はその作家の作品へ
+│   └── section#about    # 技術スタック・ライセンス
+├── .reply               # 見本のボタンの返事（状態行の上に出る）
+├── .hud-bottom          # ステータスライン "status: live | latency: 12ms | ..."
+└── footer               # 頁の中の節へのリンクと、外の名前（文字）
 ```
 
 ---
@@ -167,14 +179,38 @@ index.html
 | アクセント | electric green #00FF88 | terminal classic、Matrix系も継承 |
 | 数値表記 | hex / tabular-nums / mono | エンジニア層への信号、信用形成の核 |
 | HUD | 固定 top/bottom | "live system" 感、Web3 dapp の文法 |
-| ヒーロー | drop title + countdown + preview | 「今 mint 中」が常に主役、現在性の演出 |
-| 価格 | ETH 単位、USD 併記 | Web3 単位を主、法定通貨はサブ |
-| ジェネラティブプレビュー | hover で再生成 | 「アルゴリズムが本体」を伝える最小UX |
-| 背景 | WebGL canvas | 単なる装飾ではなく「動いているプラットフォーム」感 |
-| カーソル | crosshair | エンジニアツール感 (Figma / Photoshop) |
-| カート | 表示せず "Connect Wallet" | Web3文法、Web2 EC を拒否 |
+| ヒーロー | drop title + countdown + preview。広い画面では合計の数と状態行までが最初の 1 画面に収まる | 「今 mint 中」が常に主役、現在性の演出 |
+| 作品グリッド | 3 列 × 2 段（560px から 2 列、それより狭いと 1 列） | 6 作品で端数のセルを出さない |
+| 価格 | ETH 単位、USD 併記（1 ETH ＝ $3,649、カードでは 1 ドル未満を切り捨て） | Web3 単位を主、法定通貨はサブ |
+| ジェネラティブプレビュー | hover・tap・Enter で再生成。点の格子が手元へ寄って明るくなる | 「アルゴリズムが本体」を伝える最小UX。作品が触れた人に気づく |
+| 絵と番号 | 同じ番号の作品は、どこでも同じ seed で描く。一覧は hover で別の seed を見せ、離れると元の絵に戻る | 「seed から決まる」という店の約束を画面でも守る |
+| 背景 | Canvas2D | 単なる装飾ではなく「動いているプラットフォーム」感 |
+| カーソル | crosshair（標準のカーソルの絵を替える。追いかける飾りは置かない） | エンジニアツール感 (Figma / Photoshop)。遅れて動くと狙いが外れる |
+| カート | 表示せず "[ connect ]"。押すと見本だと返事をする | Web3文法、Web2 EC を拒否 |
 | Texture | scanline / グリッチのみ | 紙質感は使わない (digital purity) |
-| Loader | terminal boot 風 | 第一印象でブランド人格確定 |
+| Loader | terminal boot 風、1.2 秒で終わり、飛ばせる | 第一印象でブランド人格確定 |
+
+---
+
+## ボタンと配置の決まり（2026-12）
+
+| 項目 | 値 |
+|------|-----|
+| ボタン（標準） | 文字 16px・高さ 46px（mint） |
+| ボタン（小） | 文字 14px・高さ 46px（connect / menu / view contract / verify） |
+| 太さ・角丸 | 500・0（角を丸めない） |
+| 主ボタン | 緑の塗りは最初の画面の mint だけ。ほかは線だけ |
+| 角括弧 | mint と connect は `[ ]` を付ける。触れると括弧が 3px 開く |
+| ヒーローのボタンの並び | 左の列が 400px 未満は縦に同じ幅、600px 未満は mint の下に 2 つ、それ以上は 1 行 |
+| ほかのリンク | 押せる高さ 44px 以上。フッターは、白い下線つきが頁の中へのリンク、灰は名前だけ |
+| 頭の帯 | 高さ 84px で固定（計器 28px ＋ 名前とリンク 56px）。`scroll-padding-top` は帯の高さ＋8px |
+| スマホのメニュー | `popover`。帯の下に `[hex@node0] $ ls` と 3 行が上から順に出る。1 行 52px。700px から横に並べる |
+| 節の間隔 | 上下 4rem（900px 未満）／ 6.5rem（900px 以上） |
+| 左端 | 帯・見出し・数字・カード・一覧・フッターを `--gutter` の線にそろえる |
+| 文字の色 | 本文 `--fg`、小さな文字 `--fg-muted`、題の「/」だけ `--fg-ghost`。`--border`・`--border-strong` は線だけ |
+| 文字の大きさ | 最小 12px、一覧と値は 13〜14px、文章は 16px |
+| 返事の行 | 見本のボタンを押すと、状態行の上に `$ mint --drop 142` と一文が出て、7 秒で引っ込む |
+| 店らしい動き | 磁石の格子：プレビューの点が手元へ寄って育ち、明るくなり、離れるとばねで戻る。手本は UI Moments「Magnet Grid」（.45s・--spring）。キーでは矢印で動かす |
 
 ---
 
@@ -185,7 +221,7 @@ index.html
 ┌──────────────────────────────────────────────────────────┐
 │ #19,824,310                          2026-05-22T14:23:08Z│  ← HUD
 ├──────────────────────────────────────────────────────────┤
-│ HEX                drops  artists  about  [connect]      │  ← nav mono
+│ HEX_               drops  artists  about  [ connect ]    │  ← nav mono
 ├──────────────────────────────────────────────────────────┤
 │                                                          │
 │  > NOW MINTING                                           │
@@ -204,14 +240,16 @@ index.html
 
 ### Drops Grid (Desktop)
 ```
-┌────────────────────────────────────────────────────┐
-│ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌────────┐│
-│ │ [PREVIEW]│ │ [PREVIEW]│ │ [PREVIEW]│ │[PREVIEW]│  ← canvas thumbs
-│ │   #0xA4F3│ │   #0xB291│ │   #0xC014│ │  #0xD7E2│
-│ │ 142/256  │ │ 89/100   │ │ 1/1      │ │ 12/∞    │
-│ │ 0.5 ETH  │ │ 1.2 ETH  │ │ 4.0 ETH  │ │ 0.08 ETH│
-│ └──────────┘ └──────────┘ └──────────┘ └────────┘│
-└────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│ ┌──────────┐ │ ┌──────────┐ │ ┌──────────┐  │
+│ │ [PREVIEW]│ │ │ [PREVIEW]│ │ │ [PREVIEW]│  │  ← canvas thumbs
+│ └──────────┘ │ └──────────┘ │ └──────────┘  │
+│ #0xA4F3      │ #0xB291      │ #0xC014       │
+│ TERRA        │ Drift Field  │ Solitude IV   │
+│ 0.5 ETH      │ 1.20 ETH     │ 4.00 ETH      │
+├──────────────┼──────────────┼───────────────┤  ← 1px の隙間が罫線
+│ #0xD7E2      │ #0xE9B1      │ #0xF182       │
+└──────────────────────────────────────────────┘
 ```
 
 ---
@@ -220,12 +258,13 @@ index.html
 
 | 項目 | 実装 |
 |------|------|
-| コントラスト比 | fg #E6E6E6 on bg #000000 = 17.4:1 (AAA) |
-| アクセント緑 | accent on bg = 13.6:1 (AAA) |
-| WebGL背景 | prefers-reduced-motion で静止画/単色に |
-| カーソル crosshair | カスタムカーソル無効化オプション（settings UI不要、CSS で） |
-| 数値 | aria-label でフラット読み上げ ("Edition 142 of 256") |
-| ターミナル風アニメ | 自動再生のみ、ユーザー操作必要なし |
+| コントラスト比 | fg #E6E6E6 on bg #000000 = 16.8:1、fg-muted #8F8F8F = 6.5:1（カード #111111 で 5.8:1） |
+| アクセント | 緑 15.7:1、青 8.1:1、赤 6.1:1（どれも黒地） |
+| 背景 | prefers-reduced-motion で静止画に。点の格子は動かさず、明るさだけ変える |
+| カーソル crosshair | 標準のカーソルの絵を替えるだけなので、手の動きに遅れない。押せる所は標準の指のまま |
+| キーボード | 先頭に「skip to main content」、選んだ所に緑 2px の枠。プレビューは Enter で次の seed、矢印で点の寄る所を動かす |
+| 数値 | mint の進みは progressbar として読み上げる ("142 of 256") |
+| ターミナル風アニメ | 1.2 秒で終わり、押すか Esc で飛ばせる。スクリプトが動かなくても消える |
 | 言語 | `<html lang="en">` |
 
 ---
@@ -233,11 +272,11 @@ index.html
 ## 10. Tech & Deploy
 
 - 単一 `index.html`、CSS Custom Properties、Vanilla JS
-- WebGL: 軽量ライブラリ無し、Vanilla WebGL or Canvas 2D
+- 描画: ライブラリ無し、Canvas 2D だけ
 - フォント: Google Fonts CDN（JetBrains Mono + Space Grotesk + Inter）
-- 画像: 静的サムネ + Canvas 動的生成
+- 画像: 写真は使わず、すべて Canvas が seed から描く
 - デプロイ: GitHub Pages, `design-art-gallery-digital` リポジトリ
-- カスタムドメイン: `design.art-gallery-digital.riumu.net` 予定
+- カスタムドメイン: `design.art-gallery-digital.riumu.net`
 
 ---
 
